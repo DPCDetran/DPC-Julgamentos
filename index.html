@@ -1306,6 +1306,24 @@ drawCalendar=function(){
 // Atualização após integrar a fonte agregada.
 drawAll();
 </script><script>document.getElementById("simScenario")?.addEventListener("change",()=>{drawSimulation();drawMetrics();if(typeof syncGlobalProjection==="function")syncGlobalProjection();if(typeof drawHome==="function")drawHome();});</script><script>
+window.resolveJudgmentFront=function(src){
+ const cad=src?.ENTRADAS_CONSOLIDADAS||{},cross=src?.JULGADOS_POR_CADASTRO||{};
+ const totals={},recent={};let latest='';
+ for(const [key,value] of Object.entries(cross)){
+  const m=/^(\d{4}-\d{2}-\d{2})\|(\d{4}-\d{2}-\d{2})$/.exec(key),n=Number(value);
+  if(!m||!Number.isFinite(n)||n<=0)continue;
+  totals[m[1]]=(totals[m[1]]||0)+n;
+  if(m[2]>latest)latest=m[2];
+ }
+ if(!latest)return null;
+ for(const [key,value] of Object.entries(cross)){
+  const m=/^(\d{4}-\d{2}-\d{2})\|(\d{4}-\d{2}-\d{2})$/.exec(key),n=Number(value);
+  if(m&&m[2]===latest&&Number.isFinite(n)&&n>0)recent[m[1]]=(recent[m[1]]||0)+n;
+ }
+ return Object.keys(recent).filter(d=>{
+  const total=Number(cad[d]);return Number.isFinite(total)&&total>0&&total-(totals[d]||0)>Math.min(10,Math.max(5,Math.floor(total*.01)));
+ }).sort((a,b)=>recent[b]-recent[a]||a.localeCompare(b))[0]||null;
+};
 /* Cruzamento LIVE: grupo JULGADOS_POR_CADASTRO, categoria YYYY-MM-DD|YYYY-MM-DD (cadastro|julgamento), valor = quantidade concluída. */
 (function(){
  const $id=id=>document.getElementById(id);
@@ -1327,13 +1345,7 @@ drawAll();
   const dates=[...new Set([...Object.keys(cad),...Object.keys(grouped)])].filter(d=>d.startsWith(month)).sort();
   let sumCad=0,sumDone=0,sumSaldo=0,known=0;
   const maxCad=Math.max(1,...dates.map(d=>Number(cad[d])||0));
-  // Frente estimada: primeiro dia do mês com saldo relevante e julgamento iniciado.
-  const activeDate=integrated?dates.find(d=>{
-   const total=Number(cad[d]);
-   const done=Object.values(grouped[d]||{}).reduce((a,b)=>a+b,0);
-   const residual=Math.min(10,Math.max(5,Math.floor(total*0.01)));
-   return Number.isFinite(total)&&total>0&&done>0&&total-done>residual;
-  }):undefined;
+  const activeDate=window.resolveJudgmentFront(source);
   const rows=dates.map(d=>{
    const hasCad=Object.prototype.hasOwnProperty.call(cad,d);
    const total=hasCad?Number(cad[d]):null;
@@ -1349,7 +1361,7 @@ drawAll();
    return `<tr>
      <td><div class="live-clean-date"><strong>${dateBR(d)}</strong><small>${wd}</small></div></td>
      <td class="live-clean-number">${total===null?'—':fmtN(total)}</td>
-     <td><div class="live-clean-progress"><div class="live-clean-progress-top"><strong>${done===null?'—':fmtN(done)}</strong><small></small>${d===activeDate?`<span class="live-judgment-flag" title="Frente estimada: primeiro dia do mês com julgamentos iniciados e saldo acima da tolerância residual (5 a 10 processos)."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-5 9 5 14 0v10c-5 5-9-5-14 0"/></svg>Em julgamento</span>`:''}</div></div></td>
+     <td><div class="live-clean-progress"><div class="live-clean-progress-top"><strong>${done===null?'—':fmtN(done)}</strong><small></small>${d===activeDate?`<span class="live-judgment-flag" title="Frente estimada: maior volume de julgamentos na última data de produção, entre datas com estoque acima da tolerância residual (5 a 10 processos)."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-5 9 5 14 0v10c-5 5-9-5-14 0"/></svg>Em julgamento</span>`:''}</div></div></td>
      <td><span class="live-clean-balance ${saldo===null?'na':saldo===0?'done':'pending'}">${saldo===null?'—':fmtN(saldo)}</span></td>
    </tr>`;
   });
@@ -1970,10 +1982,8 @@ window.dhcRefreshProjection2627=run;window.dhcRefreshScenarioDailyTargets=run;ru
 </script><script id="judgmentEntryNotice">(function(){
 let last=null;
 function current(){
- const src=window.CPH||(typeof CPH!=='undefined'?CPH:null); if(!src)return null;
- const cad=src.ENTRADAS_CONSOLIDADAS||{},cross=src.JULGADOS_POR_CADASTRO||{},done={};
- for(const [key,value] of Object.entries(cross)){const m=key.match(/^(\d{4}-\d{2}-\d{2})\|(\d{4}-\d{2}-\d{2})$/);const n=Number(value);if(m&&Number.isFinite(n))done[m[1]]=(done[m[1]]||0)+n;}
- return Object.keys(cad).sort().find(d=>{const total=Number(cad[d]),n=done[d]||0;return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(total)&&total>0&&n>0&&total-n>Math.min(10,Math.max(5,Math.floor(total*.01)));})||null;
+ const src=window.CPH||(typeof CPH!=='undefined'?CPH:null);
+ return window.resolveJudgmentFront(src);
 }
 function check(){
  const home=!!document.querySelector('.navbutton.active[data-view="home"]');
