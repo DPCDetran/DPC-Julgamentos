@@ -465,8 +465,6 @@ body.sidebar-is-collapsed .sidebar-expand{display:flex!important}
 .btn{transition:background .18s,color .18s,box-shadow .18s,transform .18s}.btn:not(:disabled):hover{box-shadow:0 3px 10px #3568f52a}
 .metric{transition:box-shadow .2s,transform .2s,border-color .2s}.metric:hover{box-shadow:0 7px 22px #152e5714}
 .alert-track i,.progress i,.jc-progress i,.mini .bar i{transition:width .45s ease-out}
-.dhc-motion-number{position:relative;-webkit-text-fill-color:transparent!important;font-variant-numeric:tabular-nums}
-.dhc-motion-number::after{content:attr(data-dhc-motion);position:absolute;inset:0;pointer-events:none;-webkit-text-fill-color:currentColor;white-space:nowrap;overflow:visible;text-align:inherit}
 }
 </style><style id="jcStickyHeaderFix">
 #judgescontrol .tablewrap{position:relative;isolation:isolate;overflow:auto}
@@ -534,6 +532,109 @@ body.theme-dark #liveJudgmentRows .live-judgment-flag{background:#173d34;border-
 #jcSaveNotice.judgment-info{left:58%;right:auto;top:24px;transform:translateX(-50%);animation:judgmentNoticeCenteredIn .24s ease-out;box-sizing:border-box}
 @keyframes judgmentNoticeCenteredIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:1100px){#jcSaveNotice.judgment-info{top:12px;max-width:min(430px,calc(100vw - 24px))}}
+</style><style id="panelInteractionStyle">
+#operationalAlerts .alert-count { font: inherit; }
+#jcSaveNotice {
+  --notice-accent: #098b65;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-inline-start-color: var(--notice-accent);
+}
+#jcSaveNotice.error { --notice-accent: #dc4358; }
+#jcSaveNotice.judgment-info { --notice-accent: #3568f5; }
+body.theme-dark #jcSaveNotice { border-inline-start-color: var(--notice-accent); }
+#jcSaveNotice.judgment-info .jc-notice-icon { background: #eaf1ff; color: #2456b4; }
+body.theme-dark #jcSaveNotice.judgment-info .jc-notice-icon { background: #233a5b; color: #a4c8ff; }
+#jcSaveNotice .jc-notice-close { border-radius: 7px; }
+#jcSaveNotice .jc-notice-close:hover { color: inherit; background: var(--surface-quiet); }
+#operationalAlerts .alert-box:focus-visible,
+#deadlines .mini:focus-visible,
+#jcSaveNotice .jc-notice-close:focus-visible { outline: 2px solid #3568f5; outline-offset: 3px; }
+
+#jcSaveNotice .jc-notice-countdown {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--surface-quiet);
+  pointer-events: none;
+}
+#jcSaveNotice .jc-notice-countdown::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--notice-accent);
+  transform-origin: left;
+}
+#jcSaveNotice.visible .jc-notice-countdown::before {
+  animation: noticeCountdown var(--notice-duration) linear both;
+}
+#jcSaveNotice.notice-paused .jc-notice-countdown::before { animation-play-state: paused; }
+
+html:not(.dhc-team-ready):not(.dhc-team-error) :is(#staffingAlertNumber, #metrics .metric:nth-child(4) .value) {
+  position: relative;
+  min-width: 1.55em;
+}
+html:not(.dhc-team-ready):not(.dhc-team-error) :is(#staffingAlertNumber, #metrics .metric:nth-child(4) .value)::after {
+  content: "";
+  position: absolute;
+  inset: .2em auto .2em 0;
+  width: min(100%, 4em);
+  border-radius: 6px;
+  visibility: visible;
+  background: linear-gradient(100deg, var(--fine-line) 35%, var(--surface-quiet) 50%, var(--fine-line) 65%);
+  background-size: 260% 100%;
+}
+#activeFilter.visible { animation: filterArrival .24s ease-out both; }
+
+@keyframes noticeCountdown { to { transform: scaleX(0); } }
+@keyframes noticeIconIn {
+  from { opacity: .4; transform: scale(.72); }
+  65% { transform: scale(1.09); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes placeholderSweep { to { background-position: -165% 0; } }
+@keyframes filterArrival { from { opacity: .55; translate: 0 4px; } }
+@keyframes chartArrival { from { opacity: .25; translate: 0 6px; } }
+@keyframes alertBarArrival { from { scale: 0 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  #jcSaveNotice.visible .jc-notice-icon { animation: noticeIconIn .38s ease-out both; }
+  html:not(.dhc-team-ready):not(.dhc-team-error) :is(#staffingAlertNumber, #metrics .metric:nth-child(4) .value)::after {
+    animation: placeholderSweep 1.45s linear 4;
+  }
+  .dhc-motion-number { position: relative; -webkit-text-fill-color: transparent; }
+  .dhc-motion-number::after {
+    content: attr(data-dhc-motion);
+    content: attr(data-dhc-motion) / "";
+    position: absolute;
+    inset: 0;
+    -webkit-text-fill-color: currentColor;
+    pointer-events: none;
+    white-space: inherit;
+  }
+  .dhc-chart-reveal { animation: chartArrival .48s ease-out both; }
+  .dhc-alert-reveal .alert-track i {
+    transform-origin: left;
+    animation: alertBarArrival .55s cubic-bezier(.2,.7,.25,1) both;
+  }
+  #operationalAlerts .alert-box,
+  #deadlines .mini { transition: translate .18s, box-shadow .18s, opacity .2s; }
+  :is(#operationalAlerts .alert-box, #deadlines .mini).is-selected { translate: 0 -2px; }
+  #operationalAlerts .alert-box:active,
+  #deadlines .mini:active { translate: 0 1px; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #operationalAlerts .alert-box:hover,
+  #deadlines .mini:hover { translate: 0 -3px; box-shadow: 0 7px 18px #152e5720; }
+}
+@media (max-width: 800px) {
+  #jcSaveNotice.judgment-info { left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #jcSaveNotice.visible, #activeFilter.visible { animation: none; }
+  #jcSaveNotice .jc-notice-countdown { display: none; }
+  :is(#jcWeekFill, #deadlines .bar i, #simResults .bar i) { transition: none; }
+}
 </style></head><body><svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><symbol id="panel-icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><path d="M3 17h8v4H5a2 2 0 0 1-2-2z"/></symbol><symbol id="panel-icon-files" viewBox="0 0 24 24"><path d="M7 6V4a1 1 0 0 1 1-1h8l4 4v11H9M15 3v5h5"/><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M6.5 12h5m-5 4h5"/></symbol><symbol id="panel-icon-trend" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-5 4 3 6-8"/></symbol><symbol id="panel-icon-sliders" viewBox="0 0 24 24"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></symbol><symbol id="panel-icon-flow" viewBox="0 0 24 24"><path d="M3 6h11a4 4 0 0 1 0 8H9m3-3-3 3 3 3M3 10h4m-4 9h3"/></symbol><symbol id="panel-icon-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2M16 5a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 3.5 5v1"/></symbol><symbol id="panel-icon-forecast" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l4-4 3 2"/><path d="m15 11 5-6m-5 0h5v5" stroke-dasharray="2.6 2"/></symbol><symbol id="panel-icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3"/></symbol><symbol id="panel-icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="panel-icon-pie" viewBox="0 0 24 24"><path d="M11 3.2a9 9 0 1 0 9.8 9.8H11z"/><path d="M14 3v7h7a8 8 0 0 0-7-7Z"/></symbol><symbol id="panel-icon-alert" viewBox="0 0 24 24"><path d="m10.4 4-8 14a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3l-8-14a1.85 1.85 0 0 0-3.2 0Z"/><path d="M12 8v5m0 3v.3"/></symbol><symbol id="panel-icon-bars" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5m6 5V4m6 12V8"/></symbol><symbol id="panel-icon-goals" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="panel-icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol><symbol id="panel-icon-add" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 7 0 0 1 13-3M18 12v8m-4-4h8"/></symbol><symbol id="panel-icon-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-7h8v7"/></symbol><symbol id="panel-icon-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></symbol><symbol id="panel-icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol><symbol id="panel-icon-edit" viewBox="0 0 24 24"><path d="m4 16 11-11 4 4L8 20l-5 1zM13 7l4 4"/></symbol><symbol id="panel-icon-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol><symbol id="panel-icon-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol><symbol id="panel-icon-reset" viewBox="0 0 24 24"><path d="M3 5v5h5M3.7 10a8.5 8.5 0 1 1 1.6 8"/></symbol></defs></svg><div class="shell"><aside class="sidebar"><button aria-expanded="true" aria-label="Recolher menu lateral" class="sidebar-collapse" id="sidebarCollapse" title="Recolher menu" type="button"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="18"><path d="m14 6-6 6 6 6"></path></svg></button><button aria-label="Expandir menu lateral" class="sidebar-expand" id="sidebarExpand" title="Abrir menu Detran.SP" type="button"><span class="sidebar-d-crop"><img alt="D do Detran.SP" src="data:image/png;base64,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"/></span></button><div class="brand"><img alt="Logotipo Detran.SP" class="detran-logo" src="data:image/png;base64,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"><small class="org-unit">Diretoria de Habilitação de Condutores - DHC<br/>Coordenadoria de Penalidades de Habilitação</small></img></div><nav aria-label="Seções do painel"><button class="navbutton active" aria-current="page" data-view="home"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-overview"/></svg></span> Visão Geral</button><button class="navbutton" data-view="stock"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-files"/></svg></span> Processos e prazos</button><button class="navbutton" data-view="analytics"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-trend"/></svg></span> Análise histórica</button><button class="navbutton" data-view="simulation"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-sliders"/></svg></span> Simulador de fila</button><button class="navbutton" data-view="liveflow"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-flow"/></svg></span> Escoamento</button><button class="navbutton" data-view="judgescontrol" type="button"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-users"/></svg></span> Controle de Julgadores</button><button class="navbutton" data-view="projection2627" type="button"><span class="nav-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-forecast"/></svg></span> Projeção 2026/2027</button></nav><div class="sidefoot">CENTRAL DE JULGAMENTOS<br/>CPH BOT • Dados agregados<br/>09 de outubro de 2026</div></aside><div class="main"><div class="top"><div><div class="eyebrow">Painel de gestão • Defesas</div><h1 id="pageTitle">Visão Geral</h1><p class="subtitle">Acompanhamento da operação de julgamento em tempo real</p></div><div class="controls"><button aria-label="Ativar tema escuro" aria-pressed="false" class="btn outline theme-toggle" id="themeToggle" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path></svg></button><select id="period" style="display:none"><option selected="" value="all">Todo o período</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 6 meses</option><option value="365">Últimos 12 meses</option></select><select aria-hidden="true" id="judge" style="display:none"><option value="all">Consolidado</option></select><button class="btn outline" id="reset"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-reset"/></svg>Limpar</button><span aria-live="polite" class="last-update" id="lastUpdate">Dados Atualizados: 04/11/2026 12:56</span></div></div><div class="alerts-top"><div class="alerts-top-head"><strong><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-clock"/></svg>Alertas de prazo • Processos pendentes</strong><span>Faixas de atenção operacional · dados agregados</span></div><div class="alert-grid" id="operationalAlerts"></div></div><div aria-live="polite" class="filter-indicator" id="activeFilter"></div><div id="dhcSelectionSummary" role="status" style="display:none;margin:0 0 12px;padding:12px 15px;border:1px solid #bcd0f9;border-radius:10px;background:#edf4ff;color:#254c86;font-weight:650"></div><div aria-live="polite" class="staffing-alert-banner" id="staffingAlertBanner" role="status"><div class="staffing-icon"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M10.3 3.8 1.9 18.4a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v5M12 18h.01"></path></svg></div><div class="staffing-body"><strong id="staffingAlertTitle">Atenção • Dimensionamento para zerar o estoque em 30 dias úteis</strong><div class="staffing-detail" id="staffingAlertDetail">Calculando com as metas do simulador...</div></div><div class="staffing-number" id="staffingAlertNumber">—</div></div><div class="metrics" id="metrics"></div><section class="section active" id="home"><div class="layout"><div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-trend"/></svg></span>Evolução mensal de julgamentos</h2><div class="desc">Total de julgamentos realizados por mês</div><div class="chart"><canvas id="flowChart"></canvas></div></div><div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-pie"/></svg></span>Situação dos processos</h2><div class="desc">Distribuição dos pendentes nas quatro faixas de alerta</div><div class="chart"><canvas id="healthChart"></canvas></div></div><div class="panel span2"><div class="panelhead"><div><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-clock"/></svg></span>Monitoramento dos prazos</h2><div class="desc">Priorização operacional por dias desde o cadastro</div></div><span class="tag warn">Atenção aos casos críticos</span></div><div class="summary" id="deadlines"></div></div><div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-flow"/></svg></span>Capacidade e escoamento</h2><div class="desc">Evolução do estoque por marcos de dias úteis • sem novas entradas</div><div class="chart compact"><canvas id="projectionChart"></canvas></div></div><div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-files"/></svg></span>Composição do estoque pendente</h2><div class="desc">Suspensão e cassação • distribuição</div><div class="chart compact"><canvas id="teamMiniChart"></canvas></div></div><div class="panel span2"><div class="panelhead"><div><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-calendar"/></svg></span>Calendário mensal — Cadastro de defesas</h2><div class="desc">Entradas históricas consolidadas (pendentes + julgados); clique em um dia para consultar</div></div><div class="cal-actions"><button class="btn outline" id="calPrev" type="button"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-left"/></svg>Anterior</button><strong id="calTitle"></strong><button class="btn outline" id="calNext" type="button">Próximo<svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-right"/></svg></button></div></div><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-foot"><span><i class="legend-square" style="background:#eef2f8"></i>Sem cadastro</span><span><i class="legend-square" style="background:#d7e6ff"></i>Baixo</span><span><i class="legend-square" style="background:#80b2fb"></i>Médio</span><span><i class="legend-square" style="background:#3568f5"></i>Alto</span></div><div class="day-detail" id="calDayDetail">Selecione um dia para ver os detalhes.</div></div></div></section><section class="section" id="stock"><div class="layout"><div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-bars"/></svg></span>Processos por faixa de dias</h2><div class="desc">Mesmas quatro faixas dos cards de alerta</div><div class="chart"><canvas id="ageChart"></canvas></div></div><div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-alert"/></svg></span>Risco operacional</h2><div class="desc">Distribuição do risco conforme os quatro cards de alerta</div><div class="chart"><canvas id="riskChart"></canvas></div></div><div id="oldestRowsPlaceholder" style="display:none"><table><tbody id="oldestRows"></tbody></table></div></div></section><section class="section" id="team"><div class="layout"><div class="panel span2"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-bars"/></svg></span>Produção geral de processos</h2><div class="desc">Entradas e julgamentos consolidados, sem indicadores individuais</div><div class="chart" style="height:310px"><canvas id="teamChart"></canvas></div></div><div class="panel span2"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-trend"/></svg></span>Evolução diária — Capacidade x julgamentos</h2><div class="desc">Tendência diária de capacidade planejada e julgamentos realizados</div><div class="chart"><canvas id="dailyCapacityChart"></canvas></div></div><div class="panel span2"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-overview"/></svg></span>Resumo da produção</h2><div class="summary" id="teamSummary"></div></div></div></section><section class="section" id="records"><div class="layout"><div class="panel span2"><div class="panelhead"><div><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-calendar"/></svg></span>Movimentação por dia</h2><div class="desc">Selecione um mês para consultar os registros diários</div></div><input id="month" type="month"/></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Dia da semana</th><th>Cadastros</th><th>Julgamentos</th><th>Saldo</th></tr></thead><tbody id="dailyRows"></tbody></table></div></div><div class="panel span2"><div class="panelhead"><div><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-files"/></svg></span>Detalhamento de defesas</h2><div class="desc">Dados individuais indisponíveis nesta fonte</div></div><div class="detailsfilter"><input id="search" placeholder="Buscar processo"/><select id="situation"><option value="all">Todas as situações</option><option value="Pendente">Pendentes</option><option value="Julgada">Julgadas</option><option value="Dúvida">Dúvida</option><option value="Diligência">Diligência</option></select></div></div><div class="tablewrap"><table><thead><tr><th>Processo</th><th>Cadastro</th><th>Situação</th><th>Idade</th></tr></thead><tbody id="recordRows"></tbody></table></div></div></div></section><section class="section" id="analytics"><div class="layout">
 <div class="panel span2"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-trend"/></svg></span>Tendência de produtividade mensal</h2><div class="desc">Comparativo mensal e tendência do processos pendentes • dados agregados</div><div class="chart" style="height:270px"><canvas id="historicalChart"></canvas></div></div>
 <div class="panel"><h2 class="section-title"><span class="heading-symbol"><svg class="action-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#panel-icon-clock"/></svg></span>Tempo entre cadastro e julgamento</h2><div class="desc">Quantidade de defesas julgadas por faixa de dias</div><div class="chart" style="height:260px"><canvas id="durationChart"></canvas></div></div>
@@ -686,7 +787,7 @@ let [calYear,calMonth]=dashboardMonth().split('-').map(Number);calMonth--;let ca
 function calDayData(y,m,d){let dt=new Date(y,m,d),weekend=[0,6].includes(dt.getDay()),f=factor(),cad=weekend?0:Math.round((85+(d*37+(m+1)*13)%110)*f),jul=weekend?0:Math.round((75+(d*29+(m+1)*7)%115)*f);return {cad,jul,dt};}
 function drawCalendar(){const first=new Date(calYear,calMonth,1),total=new Date(calYear,calMonth+1,0).getDate(),offset=(first.getDay()+6)%7;document.getElementById('calTitle').textContent=first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});let html=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(w=>`<div class="cal-week">${w}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="cal-blank"></div>';for(let d=1;d<=total;d++){const {cad}=calDayData(calYear,calMonth,d),level=cad===0?'':cad<110?'low':cad<170?'mid':'high';html+=`<button class="cal-day ${level} ${calSelected===d?'selected':''}" data-day="${d}" type="button"><small>${d}</small><strong>${cad?fmt(cad):'—'}</strong></button>`;}document.getElementById('calendarGrid').innerHTML=html;if(selected.includes('Alerta21a26') && Object.keys(CPH.PENDENTE_DIA_FAIXA||{}).some(k=>k.endsWith('|Alerta21a27'))){const d=$('calDayDetail');if(d)d.textContent+=' Nota: a base diária ainda utiliza a faixa antiga 21–27; atualize a exportação para separar 21–26 e 27–30 com precisão.';}
  document.querySelectorAll('#calendarGrid [data-day]').forEach(b=>b.onclick=()=>{calSelected=Number(b.dataset.day);const x=calDayData(calYear,calMonth,calSelected);document.getElementById('calDayDetail').innerHTML=`<strong>${x.dt.toLocaleDateString('pt-BR')}:</strong> ${fmt(x.cad)} cadastros · ${fmt(x.jul)} julgamentos · saldo ${x.cad-x.jul>0?'+':''}${fmt(x.cad-x.jul)} <span style="color:#7b8ca4">(dados agregados)</span>`;drawCalendar();});}
-function drawOperationalAlerts(){const total=alertTotal(),values=alertValues();const groups=[{titulo:'01 a 05 dias',cor:'blue',icone:'clock',range:[0,5],sub:'Prazo inicial',acao:'Acompanhar'},{titulo:'06 a 12 dias',cor:'green',icone:'check-circle',range:[6,12],sub:'Em acompanhamento',acao:'Monitorar'},{titulo:'13 a 20 dias',cor:'yellow',icone:'alert-triangle',range:[13,20],sub:'Atenção ao prazo',acao:'Priorizar'},{titulo:'21 a 26 dias',cor:'orange',icone:'alert-triangle',range:[21,26],sub:'Atenção elevada',acao:'Prioridade alta'},{titulo:'27 a 30 dias',cor:'red',icone:'flag',range:[27,30],sub:'Próximo ao limite',acao:'Urgente'},{titulo:'Mais de 30 dias',cor:'purple',icone:'alert-octagon',range:[31,999],sub:'Prazo ultrapassado',acao:'Crítico'}];$('operationalAlerts').innerHTML=groups.map(a=>{const n=values[groups.indexOf(a)];const pct=total?100*n/total:0;return `<article class="alert-box severity-${a.cor}"><div class="alert-heading"><span class="alert-symbol">${uiIcon(a.icone)}</span><span class="alert-severity">${a.acao}</span></div><div class="alert-label">${a.titulo}</div><div class="alert-amount">${fmt(n)} <span>processos</span></div><div class="alert-track"><i style="width:${Math.min(100,pct)}%"></i></div><div class="alert-footer"><span>${a.sub}</span><strong>${pct.toFixed(1).replace('.',',')}% dos processos</strong></div></article>`}).join('')}
+function drawOperationalAlerts(){const total=alertTotal(),values=alertValues();const groups=[{titulo:'01 a 05 dias',cor:'blue',icone:'clock',range:[0,5],sub:'Prazo inicial',acao:'Acompanhar'},{titulo:'06 a 12 dias',cor:'green',icone:'check-circle',range:[6,12],sub:'Em acompanhamento',acao:'Monitorar'},{titulo:'13 a 20 dias',cor:'yellow',icone:'alert-triangle',range:[13,20],sub:'Atenção ao prazo',acao:'Priorizar'},{titulo:'21 a 26 dias',cor:'orange',icone:'alert-triangle',range:[21,26],sub:'Atenção elevada',acao:'Prioridade alta'},{titulo:'27 a 30 dias',cor:'red',icone:'flag',range:[27,30],sub:'Próximo ao limite',acao:'Urgente'},{titulo:'Mais de 30 dias',cor:'purple',icone:'alert-octagon',range:[31,999],sub:'Prazo ultrapassado',acao:'Crítico'}];$('operationalAlerts').innerHTML=groups.map(a=>{const n=values[groups.indexOf(a)];const pct=total?100*n/total:0;return `<article class="alert-box severity-${a.cor}" tabindex="0" role="button" aria-pressed="false"><div class="alert-heading"><span class="alert-symbol">${uiIcon(a.icone)}</span><span class="alert-severity">${a.acao}</span></div><div class="alert-label">${a.titulo}</div><div class="alert-amount"><b class="alert-count">${fmt(n)}</b> <span>processos</span></div><div class="alert-track"><i style="width:${Math.min(100,pct)}%"></i></div><div class="alert-footer"><span>${a.sub}</span><strong>${pct.toFixed(1).replace('.',',')}% dos processos</strong></div></article>`}).join('')}
 function drawDailyCapacity(){const f=factor(),days=Array.from({length:12},(_,i)=>'Dia '+(i+1)),cap=days.map((_,i)=>(i%5===4?600:900)*f),real=days.map((_,i)=>Math.round(((i%5===4?510:710)+(i*23)%110)*f));makeChart('dailyCapacityChart','line',days,[{label:'Capacidade planejada',data:cap,borderColor:'#8ca9e9',backgroundColor:'rgba(140,169,233,.12)',borderWidth:3,pointRadius:4,pointHoverRadius:6,tension:.3,fill:false},{label:'Julgamentos realizados',data:real,borderColor:'#3568f5',backgroundColor:'rgba(53,104,245,.12)',borderWidth:3,pointRadius:4,pointHoverRadius:6,tension:.3,fill:false}]);}
 function drawMonthlyComparison(){const f=factor(),months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],entr=[1150,1210,1370,1290,1450,1500,1480,1530,1590,1670,1550,1620],jud=[1090,1190,1260,1350,1390,1460,1520,1500,1570,1620,1610,1690];makeChart('monthlyChart','bar',months,[{label:'Entradas',data:entr.map(x=>x*f),backgroundColor:'#a8bffc',borderRadius:4},{label:'Julgamentos',data:jud.map(x=>x*f),backgroundColor:'#2bb58b',borderRadius:4},{label:'Saldo',type:'line',data:entr.map((x,i)=>(x-jud[i])*f),borderColor:'#ed8a4e',backgroundColor:'#ed8a4e',yAxisID:'y1',tension:.25}],{scales:{y:{beginAtZero:true},y1:{position:'right',grid:{drawOnChartArea:false}}}});}
 function drawRestored(){drawCalendar();drawOperationalAlerts();drawDailyCapacity();drawMonthlyComparison();}
@@ -758,7 +859,7 @@ function repaintCross(){
  const cards=$('operationalAlerts').querySelectorAll('.alert-box');
  cards.forEach((box,i)=>{
   const v=selectedValues[i];
-  const amount=box.querySelector('.alert-amount');if(amount)amount.innerHTML=fmt(v)+' <span>processos</span>';
+  const amount=box.querySelector('.alert-count');if(amount)amount.textContent=fmt(v);
   const pct=total?100*v/total:0;
   const bar=box.querySelector('.alert-track i');if(bar)bar.style.width=pct+'%';
   const foot=box.querySelector('.alert-footer strong');if(foot)foot.textContent=pct.toFixed(1).replace('.',',')+'% dos processos';
@@ -1106,10 +1207,12 @@ function drawMonthlyComparison(){
   const ageValues=alertValues(),ageTotal=ageValues.reduce((a,b)=>a+b,0);
   $('operationalAlerts').querySelectorAll('.alert-box').forEach((el,i)=>{
    el.classList.toggle('is-selected',state.ages.includes(i));
+   if(el.hasAttribute('aria-pressed'))el.setAttribute('aria-pressed',String(state.ages.includes(i)));
    el.style.opacity=state.ages.length&&!state.ages.includes(i)?'.4':'1';
   });
   $('deadlines').querySelectorAll('.mini').forEach((el,i)=>{
    el.classList.toggle('is-selected',state.ages.includes(i));
+   if(el.hasAttribute('aria-pressed'))el.setAttribute('aria-pressed',String(state.ages.includes(i)));
    el.style.opacity=state.ages.length&&!state.ages.includes(i)?'.4':'1';
   });
   $('metrics').querySelectorAll('.metric').forEach(el=>el.classList.remove('is-selected'));
@@ -1903,8 +2006,68 @@ const old=window.dhcApplyJSON;if(typeof old==='function')window.dhcApplyJSON=fun
 window.dhcJudgesRead=read;
 read(typeof CPH!=="undefined" ? CPH : (window.CPH||{}));
 loadGoals();
-})();</script><div aria-atomic="true" aria-live="assertive" id="jcSaveNotice" role="alert"><span class="jc-notice-icon" id="jcNoticeIcon">✓</span><div class="jc-notice-content"><div class="jc-notice-title" id="jcNoticeTitle"></div><div class="jc-notice-message" id="jcNoticeMessage"></div></div><button aria-label="Fechar notificação" class="jc-notice-close" id="jcNoticeClose" type="button">×</button></div>
-<script id="jcSaveNoticeScript">(function(){let timer;const box=document.getElementById('jcSaveNotice');document.getElementById('jcNoticeClose').onclick=()=>{box.classList.remove('visible');clearTimeout(timer)};window.jcShowSaveNotice=function(message,isError,info){clearTimeout(timer);box.classList.toggle('error',!!isError);box.classList.toggle('judgment-info',!!info);document.getElementById('jcNoticeIcon').textContent=info?'⚑':isError?'!':'✓';document.getElementById('jcNoticeTitle').textContent=info?'Frente de julgamento':isError?'Não foi possível salvar as metas':'Metas atualizadas com sucesso!';document.getElementById('jcNoticeMessage').textContent=(info||isError)?message:'As alterações foram gravadas e confirmadas no Google Sheets.';box.classList.remove('visible');void box.offsetWidth;box.classList.add('visible');timer=setTimeout(()=>box.classList.remove('visible'),info?8500:isError?10000:6500)}})();</script><style id="prLiveStockStyle">
+})();</script><div aria-atomic="true" aria-live="assertive" id="jcSaveNotice" role="alert"><span class="jc-notice-icon" id="jcNoticeIcon">✓</span><div class="jc-notice-content"><div class="jc-notice-title" id="jcNoticeTitle"></div><div class="jc-notice-message" id="jcNoticeMessage"></div></div><button aria-label="Fechar notificação" class="jc-notice-close" id="jcNoticeClose" type="button">×</button><span class="jc-notice-countdown" aria-hidden="true"></span></div>
+<script id="jcSaveNoticeScript">
+(function () {
+  const box = document.getElementById('jcSaveNotice');
+  const close = document.getElementById('jcNoticeClose');
+  let timer;
+  let remaining = 0;
+  let started = 0;
+  let pointerInside = false;
+
+  function dismiss() {
+    clearTimeout(timer);
+    timer = undefined;
+    pointerInside = false;
+    box.classList.remove('visible', 'notice-paused');
+  }
+
+  function syncTimer() {
+    if (!box.classList.contains('visible')) return;
+    const paused = pointerInside || box.contains(document.activeElement);
+    box.classList.toggle('notice-paused', paused);
+    if (paused && timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+      remaining = Math.max(0, remaining - (performance.now() - started));
+    } else if (!paused && timer === undefined) {
+      started = performance.now();
+      timer = setTimeout(dismiss, remaining);
+    }
+  }
+
+  close.addEventListener('click', dismiss);
+  box.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch') return;
+    pointerInside = true;
+    syncTimer();
+  });
+  box.addEventListener('pointerleave', () => {
+    pointerInside = false;
+    syncTimer();
+  });
+  box.addEventListener('focusin', syncTimer);
+  box.addEventListener('focusout', () => queueMicrotask(syncTimer));
+
+  window.jcShowSaveNotice = function (message, isError, info) {
+    clearTimeout(timer);
+    timer = undefined;
+    remaining = info ? 8500 : isError ? 10000 : 6500;
+    box.classList.toggle('error', !!isError);
+    box.classList.toggle('judgment-info', !!info);
+    document.getElementById('jcNoticeIcon').textContent = info ? '⚑' : isError ? '!' : '✓';
+    document.getElementById('jcNoticeTitle').textContent = info ? 'Frente de julgamento' : isError ? 'Não foi possível salvar as metas' : 'Metas atualizadas com sucesso!';
+    document.getElementById('jcNoticeMessage').textContent = (info || isError) ? message : 'As alterações foram gravadas e confirmadas no Google Sheets.';
+    box.style.setProperty('--notice-duration', remaining + 'ms');
+    box.classList.remove('visible');
+    void box.offsetWidth;
+    box.classList.add('visible');
+    pointerInside = matchMedia('(any-hover: hover)').matches && box.matches(':hover');
+    syncTimer();
+  };
+})();
+</script><style id="prLiveStockStyle">
 #projection2627 input[readonly]{background:#eef4fb!important;color:#27486f!important;border-color:#cbdcf1!important;cursor:default;font-weight:800}
 body.theme-dark #projection2627 input[readonly]{background:#22364e!important;color:#dbeafe!important;border-color:#405b7c!important}
 #projection2627 .pr-live-source{font-size:11px;color:#087e61;font-weight:750;margin-top:6px;display:block}
@@ -2006,4 +2169,152 @@ document.querySelectorAll('.navbutton:not([data-view="home"])').forEach(b=>b.add
 window.addEventListener('pageshow',()=>setTimeout(()=>check(),250));
 const rows=document.getElementById('liveJudgmentRows');if(rows)new MutationObserver(()=>check()).observe(rows,{childList:true});
 setTimeout(()=>check(),350);setInterval(()=>check(),2500);
-})();</script></body></html>
+})();</script><script id="panelInteractionScript">
+(function () {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const numberPattern = /^([+\-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(%| dias? úteis)?$/;
+  const groups = [
+    ['metrics', '.metric .value'],
+    ['operationalAlerts', '.alert-count'],
+    ['deadlines', '.mini strong'],
+    ['historicalKpis', '.mini strong'],
+    ['simInputs', '.mini strong'],
+    ['simResults', '.mini strong'],
+    ['staffingAlertBanner', '#staffingAlertNumber'],
+    ['jcMetrics', '.metric .value'],
+    ['jcWeekBanner', '.jc-week-stat b']
+  ];
+
+  const visibleGroups = new Map();
+  const pending = new Set();
+  const active = new Set();
+  let frame = 0;
+
+  function clearNumber(element) {
+    element.classList.remove('dhc-motion-number');
+    element.removeAttribute('data-dhc-motion');
+  }
+
+  function updateNumbers(group, time) {
+    const elements = group.root.querySelectorAll(group.selector);
+
+    elements.forEach((element, index) => {
+      const label = element.textContent.trim();
+      const match = label.match(numberPattern);
+      const previous = group.values[index];
+      if (previous && (previous.element !== element || previous.label !== label)) {
+        clearNumber(previous.element);
+        active.delete(previous);
+      }
+      if (!match) {
+        group.values[index] = null;
+        return;
+      }
+      const style = getComputedStyle(element);
+      if (style.visibility !== 'visible' || !element.getClientRects().length) return;
+      if (previous?.label === label && (previous.finished || (previous.element === element && active.has(previous)))) {
+        previous.element = element;
+        return;
+      }
+
+      const [, sign, whole, fraction = '', suffix = ''] = match;
+      const magnitude = Number(whole.replaceAll('.', '') + '.' + fraction);
+      const target = sign === '-' || sign === '−' ? -magnitude : magnitude;
+      const start = previous?.current ?? 0;
+      const value = { element, label, current: start, finished: start === target };
+      group.values[index] = value;
+      if (value.finished) return;
+
+      const format = new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: fraction.length, maximumFractionDigits: fraction.length
+      });
+      Object.assign(value, { start, target, suffix, sign, format, started: time });
+      element.classList.add('dhc-motion-number');
+      active.add(value);
+    });
+  }
+
+  function schedule() {
+    if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+  }
+
+  function tick(time) {
+    frame = 0;
+    for (const group of pending) {
+      if (group.visible) updateNumbers(group, time);
+    }
+    pending.clear();
+
+    for (const value of active) {
+      if (!value.element.isConnected || value.element.textContent.trim() !== value.label || !value.element.getClientRects().length) {
+        clearNumber(value.element);
+        active.delete(value);
+        continue;
+      }
+      const progress = Math.min(1, (time - value.started) / 560);
+      if (progress === 1) {
+        clearNumber(value.element);
+        value.current = value.target;
+        value.finished = true;
+        active.delete(value);
+        continue;
+      }
+      value.current = value.start + (value.target - value.start) * (1 - (1 - progress) ** 3);
+      const sign = value.sign === '+' && value.current >= 0 ? '+' : value.sign === '−' && value.current < 0 ? '−' : '';
+      const displayed = sign === '−' ? Math.abs(value.current) : value.current;
+      value.element.dataset.dhcMotion = sign + value.format.format(displayed) + value.suffix;
+    }
+    if (active.size) schedule();
+  }
+
+  function queue(group) {
+    if (!group.visible) return;
+    pending.add(group);
+    schedule();
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const group = visibleGroups.get(entry.target);
+      group.visible = entry.isIntersecting;
+      queue(group);
+    }
+  });
+
+  for (const [id, selector] of groups) {
+    const root = document.getElementById(id);
+    if (!root) continue;
+    const group = { root, selector, values: [], visible: false };
+    visibleGroups.set(root, group);
+    observer.observe(root);
+    new MutationObserver(() => queue(group)).observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  new MutationObserver(() => {
+    for (const group of visibleGroups.values()) queue(group);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || reducedMotion.matches) continue;
+      const target = entry.target;
+      target.classList.add(target.matches('canvas') ? 'dhc-chart-reveal' : 'dhc-alert-reveal');
+      reveal.unobserve(target);
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.chart canvas, #operationalAlerts').forEach(element => reveal.observe(element));
+
+  reducedMotion.addEventListener('change', () => {
+    if (!reducedMotion.matches) {
+      for (const group of visibleGroups.values()) queue(group);
+      return;
+    }
+    cancelAnimationFrame(frame);
+    frame = 0;
+    pending.clear();
+    for (const value of active) clearNumber(value.element);
+    active.clear();
+    for (const group of visibleGroups.values()) group.values = [];
+  });
+})();
+</script></body></html>
